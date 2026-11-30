@@ -1,0 +1,91 @@
+{
+  "blogs": [
+    {
+      "id": "post-1",
+      "slug": "building-a-culture-of-integrity",
+      "title": "Building a Culture of Integrity: Why Ethical Leadership Matters in Every Organisation",
+      "category": "Ethics & Integrity",
+      "date": "November 11, 2026",
+      "readTime": "5 min read",
+      "excerpt": "Organisational integrity starts with ethical leadership, responsible decisions and a workplace culture built on trust and accountability. Discover how these values shape stronger organisations.",
+      "content": "Organisational integrity is built through the decisions leaders make, the standards they uphold and the behaviour they encourage across the workplace. While policies and procedures provide guidance, it is leadership that brings those values to life.\n\nEthical leadership helps organisations create environments where honesty, accountability and responsible conduct are part of everyday operations.\n\n### What is Ethical Leadership?\n\nEthical leadership is the practice of leading with honesty, fairness, transparency and accountability. It involves making decisions based on sound values, treating people fairly and taking responsibility for the impact of those decisions. Leaders set the standard for workplace conduct. Their actions influence how employees communicate, make decisions and respond to organisational challenges.\n\n### Why Ethical Leadership Matters\n\n1. **Builds Trust Across the Organisation**: Employees are more likely to trust leadership when decisions are transparent, expectations are clear and people are treated fairly.\n2. **Strengthens Accountability**: Ethical leadership encourages individuals at every level to take responsibility for their actions and decisions.\n3. **Promotes a Positive Workplace Culture**: When leaders demonstrate respect, fairness and integrity, these behaviours become part of the organisation's wider culture.\n4. **Supports Better Decision-Making**: Clear ethical standards help leaders and employees navigate difficult situations and make responsible choices.\n\n### How Organisations Can Promote Ethical Leadership\n\nBuilding an ethical workplace requires more than written policies. Organisations must actively encourage and reinforce responsible behaviour. Some practical steps include:\n- Establishing clear codes of conduct and ethical standards.\n- Encouraging transparency and open communication.\n- Providing regular ethics and integrity training.\n- Creating safe channels for reporting misconduct.\n- Holding leaders and employees accountable for their actions.\n- Ensuring policies are consistently applied across the organisation.\n\n### The Role of Organisational Leadership\n\nLeaders have a responsibility to demonstrate the values they expect others to follow. When leadership behaviour aligns with organisational standards, it strengthens credibility and encourages employees to uphold the same principles. Ethical leadership should therefore be viewed as an ongoing organisational commitment rather than a one-time initiative.\n\n### Final Thoughts\n\nA culture of integrity is built through consistent actions, responsible leadership and shared accountability. Organisations that prioritize ethical conduct are better positioned to strengthen trust, manage challenges and maintain professional standards. At Fortress Advisory we recognise the importance of integrity, sound governance and responsible leadership in building stronger organisations.",
+      "status": "Published",
+      "image": "/blog1.jpg",
+      "views": 1420
+    },
+    {
+      "id": "post-2",
+      "slug": "governance-and-compliance",
+      "title": "Governance & Compliance: Frameworks for Boardroom Accountability",
+      "category": "Governance & Compliance",
+      "date": "October 28, 2026",
+      "readTime": "6 min read",
+      "excerpt": "Perspectives on corporate governance, regulatory responsibilities and organisational accountability in fast-evolving sectors.",
+      "content": "Corporate governance establishes the rules, practices, and processes by which a firm is directed and controlled. In today's interconnected global landscape, boards of directors face unprecedented scrutiny from regulators, investors, and civil society.\n\n### The Core Pillars of Modern Governance\n\n1. **Board Oversight and Strategic Alignment**: Ensuring executive decisions reflect stakeholder interests and long-term viability.\n2. **Risk Management Systems**: Proactively identifying regulatory, financial, and operational vulnerabilities before they escalate.\n3. **Transparency and Disclosure**: Maintaining truthful, complete reporting to regulatory bodies and market participants.\n4. **Fairness and Equitable Treatment**: Protecting minority shareholder rights and upholding stakeholder trust.",
+      "status": "Published",
+      "image": "/why2.jpg",
+      "views": 980
+    },
+    {
+      "id": "post-3",
+      "slug": "fraud-risk-and-investigations",
+      "title": "Fraud Risk & Investigations: Early Detection and Control Mechanisms",
+      "category": "Fraud Risk & Investigations",
+      "date": "October 15, 2026",
+      "readTime": "4 min read",
+      "excerpt": "Understanding fraud risks, internal controls, investigations and prevention strategies for executive leadership teams.",
+      "content": "Fraud and financial misconduct undermine organisational trust, drain financial resources, and damage hard-earned reputations. Establishing proactive fraud risk frameworks enables organisations to prevent, detect, and respond effectively to allegations of wrongdoing.\n\n### Key Components of an Effective Fraud Control Framework\n\n- **Comprehensive Risk Assessment**: Mapping operational workflows where fraud vulnerabilities typically manifest.\n- **Segregation of Incompatible Duties**: Preventing single points of failure across finance, procurement, and authorization channels.\n- **Whistleblower Protections**: Providing safe, confidential escalation mechanisms without fear of retaliation.\n- **Independent Investigative Protocols**: Conducting evidence-based, objective inquiries adhering to international investigative standards.",
+      "status": "Published",
+      "image": "/why1.jpg",
+      "views": 1150
+    },
+    {
+      "id": "post-4",
+      "slug": "managing-conflicts-of-interest",
+      "title": "Managing Conflict of Interest in High-Stakes Procurement",
+      "category": "Governance & Compliance",
+      "date": "September 30, 2026",
+      "readTime": "5 min read",
+      "excerpt": "Practical advisory on disclosure protocols, oversight bodies, and transparent vendor evaluations.",
+      "content": "Conflicts of interest in procurement can compromise competitive integrity, distort pricing, and result in severe regulatory penalties. Institutional policies must require immediate disclosure and recusal whenever personal relationships intersect with commercial decisions.",
+      "status": "Draft",
+      "image": "/service3.jpg",
+      "views": 0
+    }
+  ],
+  "messages": [
+    {
+      "id": "msg-1",
+      "fullName": "Evelyn Banda",
+      "organisation": "ABC Mining Resources",
+      "email": "e.banda@abcmining.zm",
+      "message": "We are interested in an independent review of our whistleblower policy and executive conflict of interest guidelines ahead of our upcoming board audit.",
+      "date": "November 22, 2026",
+      "status": "New"
+    },
+    {
+      "id": "msg-2",
+      "fullName": "Mwila Chanda",
+      "organisation": "Horizon Financial Services",
+      "email": "mwila@horizonfin.co",
+      "message": "Looking to organise a 2-day fraud awareness and ethical leadership workshop for our senior management team in Lusaka.",
+      "date": "November 20, 2026",
+      "status": "Replied"
+    },
+    {
+      "id": "msg-3",
+      "fullName": "David Tembo",
+      "organisation": "Zenith Logistics Ltd",
+      "email": "dtembo@zenith.com",
+      "message": "We require fractional advisory assistance regarding our regulatory compliance framework and internal audit oversight.",
+      "date": "November 18, 2026",
+      "status": "Reviewed"
+    }
+  ],
+  "subscribers": [
+    { "id": "sub-1", "email": "sarah.k@africagovernance.org", "date": "November 18, 2026", "status": "Active" },
+    { "id": "sub-2", "email": "j.lungu@capitalbank.zm", "date": "November 20, 2026", "status": "Active" },
+    { "id": "sub-3", "email": "leadership@panpacific.com", "date": "November 21, 2026", "status": "Active" },
+    { "id": "sub-4", "email": "compliance@firstmeridian.org", "date": "November 23, 2026", "status": "Active" }
+  ]
+}
