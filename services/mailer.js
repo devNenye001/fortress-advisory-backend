@@ -95,7 +95,7 @@ export async function sendEmail({ to, subject, html, text }) {
 // -----------------------------------------------------------------------------
 
 // 1. New Contact Submission -> Notify Admin
-export async function sendContactNotificationToAdmin(messageData) {
+export async function sendContactNotificationToAdmin(messageData, overrideTo) {
   const { fullName, organisation, email, phone, service, message, date } = messageData;
 
   const html = `
@@ -160,7 +160,7 @@ export async function sendContactNotificationToAdmin(messageData) {
   `;
 
   return sendEmail({
-    to: ADMIN_NOTIFICATION_EMAIL,
+    to: overrideTo || ADMIN_NOTIFICATION_EMAIL,
     subject: `[New Inquiry] ${fullName} - ${organisation || 'Fortress Advisory'}`,
     html,
     text: `New Inquiry from ${fullName} (${email})\nOrganisation: ${organisation || 'N/A'}\nMessage: ${message}`
@@ -261,6 +261,109 @@ export async function sendNewsletterWelcomeEmail(subscriberEmail) {
     subject: 'Welcome to Fortress Advisory Executive Insights',
     html,
     text: 'Thank you for subscribing to Fortress Advisory Executive Insights.'
+  });
+}
+
+// 4. Admin Sign-In Email (Security Alert / Portal Access Notice)
+export async function sendAdminSignInEmail({ email, adminName = 'Administrator', ip = 'Unknown', userAgent = 'Web Browser', loginUrl = '' }) {
+  const timestamp = new Date().toUTCString();
+  const portalUrl = loginUrl || process.env.FRONTEND_ADMIN_URL || 'https://fortressadvisory.com/admin';
+
+  const html = `
+    <!DOCTYPE html>
+    <html>
+    <head>
+      <meta charset="utf-8">
+      <style>
+        body { font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; background-color: #f8fafc; margin: 0; padding: 24px; color: #1e293b; }
+        .card { background: #ffffff; max-width: 600px; margin: 0 auto; border-radius: 8px; border: 1px solid #e2e8f0; overflow: hidden; }
+        .header { background-color: #032543; padding: 32px; color: #ffffff; }
+        .header p { margin: 0 0 8px; color: #C8A84E; font-size: 13px; text-transform: uppercase; letter-spacing: 0.08em; }
+        .header h1 { margin: 0; font-size: 22px; font-weight: 500; }
+        .body { padding: 32px; font-size: 16px; line-height: 1.65; color: #334155; }
+        .meta { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px; padding: 16px 20px; margin: 20px 0; font-size: 14px; color: #475569; }
+        .meta div { margin-bottom: 6px; }
+        .meta div:last-child { margin-bottom: 0; }
+        .btn { display: inline-block; background-color: #032543; color: #ffffff !important; padding: 12px 24px; border-radius: 9999px; text-decoration: none; font-size: 15px; font-weight: 500; margin-top: 8px; }
+        .footer { background: #f8fafc; padding: 20px 32px; border-top: 1px solid #e2e8f0; font-size: 13px; color: #94a3b8; text-align: center; }
+      </style>
+    </head>
+    <body>
+      <div class="card">
+        <div class="header">
+          <p>Fortress Advisory Admin Portal</p>
+          <h1>Administrator Sign-In Notification</h1>
+        </div>
+        <div class="body">
+          <p style="margin-top: 0;">Hello ${escapeHtml(adminName)},</p>
+          <p>A sign-in to the <strong>Fortress Advisory Management Console</strong> was recorded for your administrator account.</p>
+          <div class="meta">
+            <div><strong>Account:</strong> ${escapeHtml(email)}</div>
+            <div><strong>Time (UTC):</strong> ${escapeHtml(timestamp)}</div>
+            <div><strong>IP Address:</strong> ${escapeHtml(ip)}</div>
+            <div><strong>Device / Browser:</strong> ${escapeHtml(userAgent)}</div>
+          </div>
+          <p>If this was you, no action is needed. If you did not initiate this sign-in, please open Settings in your Admin Console immediately and change your password.</p>
+          <a href="${escapeHtml(portalUrl)}" class="btn">Open Admin Console</a>
+        </div>
+        <div class="footer">
+          &copy; ${new Date().getFullYear()} Fortress Advisory. Automated Security Notification.
+        </div>
+      </div>
+    </body>
+    </html>
+  `;
+
+  return sendEmail({
+    to: email,
+    subject: 'Fortress Advisory Admin Sign-In Notification',
+    html,
+    text: `Hello ${adminName},\n\nA sign-in to the Fortress Advisory Admin Console was recorded for ${email} at ${timestamp} (IP: ${ip}).\nIf this wasn't you, please change your password immediately in Admin Settings.`
+  });
+}
+
+// 5. Admin Password Changed Security Email
+export async function sendPasswordChangedEmail({ email, adminName = 'Administrator' }) {
+  const timestamp = new Date().toUTCString();
+  const html = `
+    <!DOCTYPE html>
+    <html>
+    <head>
+      <meta charset="utf-8">
+      <style>
+        body { font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; background-color: #f8fafc; margin: 0; padding: 24px; color: #1e293b; }
+        .card { background: #ffffff; max-width: 600px; margin: 0 auto; border-radius: 8px; border: 1px solid #e2e8f0; overflow: hidden; }
+        .header { background-color: #032543; padding: 32px; color: #ffffff; }
+        .header p { margin: 0 0 8px; color: #C8A84E; font-size: 13px; text-transform: uppercase; letter-spacing: 0.08em; }
+        .header h1 { margin: 0; font-size: 22px; font-weight: 500; }
+        .body { padding: 32px; font-size: 16px; line-height: 1.65; color: #334155; }
+        .footer { background: #f8fafc; padding: 20px 32px; border-top: 1px solid #e2e8f0; font-size: 13px; color: #94a3b8; text-align: center; }
+      </style>
+    </head>
+    <body>
+      <div class="card">
+        <div class="header">
+          <p>Fortress Advisory Security</p>
+          <h1>Administrator Password Updated</h1>
+        </div>
+        <div class="body">
+          <p style="margin-top: 0;">Hello ${escapeHtml(adminName)},</p>
+          <p>Your Fortress Advisory administrator password for <strong>${escapeHtml(email)}</strong> was successfully updated on ${escapeHtml(timestamp)}.</p>
+          <p>If you did not perform this change, please contact your system administrator immediately.</p>
+        </div>
+        <div class="footer">
+          &copy; ${new Date().getFullYear()} Fortress Advisory. All rights reserved.
+        </div>
+      </div>
+    </body>
+    </html>
+  `;
+
+  return sendEmail({
+    to: email,
+    subject: 'Fortress Advisory: Administrator Password Changed',
+    html,
+    text: `Hello ${adminName}, your Fortress Advisory administrator password for ${email} was updated on ${timestamp}.`
   });
 }
 

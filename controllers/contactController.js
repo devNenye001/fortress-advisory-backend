@@ -2,7 +2,8 @@ import {
   getContactMessages,
   createContactMessage,
   updateMessageStatus as dbUpdateStatus,
-  deleteContactMessage as dbDeleteMessage
+  deleteContactMessage as dbDeleteMessage,
+  getAdminSettings
 } from '../db.js';
 import {
   sendContactNotificationToAdmin,
@@ -39,14 +40,19 @@ export async function submitContact(req, res) {
       message
     });
 
-    // 2. Dispatch notifications asynchronously (don't block HTTP response if mailer is slow)
-    sendContactNotificationToAdmin(savedMessage).catch(err => {
-      console.error('[Background Mailer Admin Alert Error]', err.message);
-    });
+    // 2. Dispatch notifications asynchronously based on admin settings
+    const settings = await getAdminSettings().catch(() => ({}));
+    if (settings.notifyOnContact !== false) {
+      sendContactNotificationToAdmin(savedMessage, settings.contactNotificationEmail).catch(err => {
+        console.error('[Background Mailer Admin Alert Error]', err.message);
+      });
+    }
 
-    sendContactAcknowledgementToClient(savedMessage).catch(err => {
-      console.error('[Background Mailer Client Acknowledgement Error]', err.message);
-    });
+    if (settings.autoAcknowledgeClient !== false) {
+      sendContactAcknowledgementToClient(savedMessage).catch(err => {
+        console.error('[Background Mailer Client Acknowledgement Error]', err.message);
+      });
+    }
 
     return res.status(201).json({
       success: true,

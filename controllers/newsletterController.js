@@ -1,7 +1,8 @@
 import {
   getSubscribers,
   addSubscriber as dbAddSubscriber,
-  removeSubscriber as dbRemoveSubscriber
+  removeSubscriber as dbRemoveSubscriber,
+  getAdminSettings
 } from '../db.js';
 import {
   sendNewsletterWelcomeEmail,
@@ -23,10 +24,12 @@ export async function subscribe(req, res) {
     const { subscriber, isNew } = await dbAddSubscriber(email);
 
     if (isNew) {
-      // Send welcome email asynchronously
-      sendNewsletterWelcomeEmail(subscriber.email).catch(err => {
-        console.error('[Background Welcome Email Error]', err.message);
-      });
+      const settings = await getAdminSettings().catch(() => ({}));
+      if (settings.sendNewsletterWelcome !== false) {
+        sendNewsletterWelcomeEmail(subscriber.email).catch(err => {
+          console.error('[Background Welcome Email Error]', err.message);
+        });
+      }
     }
 
     return res.status(200).json({

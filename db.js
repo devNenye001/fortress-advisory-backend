@@ -26,7 +26,20 @@ let memoryStore = {
   blogs: [],
   messages: [],
   subscribers: [],
-  admins: []
+  admins: [],
+  settings: null
+};
+
+const DEFAULT_SETTINGS = {
+  adminDisplayName: 'Monde Sikopo Magolo',
+  adminEmail: (process.env.ADMIN_EMAIL || 'admin@fortressadvisory.com').toLowerCase(),
+  notifyOnSignIn: true,
+  contactNotificationEmail: process.env.CONTACT_NOTIFICATION_EMAIL || 'info@fortressadvisory.com',
+  notifyOnContact: true,
+  autoAcknowledgeClient: true,
+  sendNewsletterWelcome: true,
+  defaultAuthor: 'Fortress Advisory',
+  defaultReadTime: '5 min read'
 };
 
 function loadFileDatabase() {
@@ -118,9 +131,38 @@ export async function initDb() {
           id VARCHAR(100) PRIMARY KEY,
           email VARCHAR(255) UNIQUE NOT NULL,
           password_hash VARCHAR(255) NOT NULL,
+          display_name VARCHAR(255) DEFAULT 'Administrator',
           created_at TIMESTAMPTZ DEFAULT NOW()
         );
+
+        CREATE TABLE IF NOT EXISTS admin_settings (
+          id VARCHAR(50) PRIMARY KEY,
+          data JSONB NOT NULL,
+          updated_at TIMESTAMPTZ DEFAULT NOW()
+        );
       `);
+
+      // Ensure default admin exists in PostgreSQL
+      const adminCount = await pool.query('SELECT COUNT(*) FROM admins');
+      if (parseInt(adminCount.rows[0].count) === 0) {
+        const defaultEmail = (process.env.ADMIN_EMAIL || 'admin@fortressadvisory.com').toLowerCase();
+        const defaultPass = process.env.ADMIN_PASSWORD || 'admin123';
+        const hash = await bcrypt.hash(defaultPass, 10);
+        await pool.query(
+          `INSERT INTO admins (id, email, password_hash, display_name) VALUES ($1, $2, $3, $4) ON CONFLICT (email) DO NOTHING`,
+          ['admin-1', defaultEmail, hash, DEFAULT_SETTINGS.adminDisplayName]
+        );
+        console.log('Seeded default admin user in PostgreSQL:', defaultEmail);
+      }
+
+      // Ensure default settings exist in PostgreSQL
+      const settingsCheck = await pool.query('SELECT COUNT(*) FROM admin_settings WHERE id = $1', ['default']);
+      if (parseInt(settingsCheck.rows[0].count) === 0) {
+        await pool.query(
+          `INSERT INTO admin_settings (id, data) VALUES ($1, $2) ON CONFLICT (id) DO NOTHING`,
+          ['default', JSON.stringify(DEFAULT_SETTINGS)]
+        );
+      }
 
       // Seed initial data if tables are empty
       const blogCount = await pool.query('SELECT COUNT(*) FROM blogs');
@@ -160,6 +202,29 @@ export async function initDb() {
   // Fallback to local file database
   console.log('Using local persistent file database at:', DB_FILE);
   loadFileDatabase();
+  await ensureLocalAdminAndSettings();
+}
+
+async function ensureLocalAdminAndSettings() {
+  let dirty = false;
+  if (!Array.isArray(memoryStore.admins) || memoryStore.admins.length === 0) {
+    const defaultEmail = (process.env.ADMIN_EMAIL || 'admin@fortressadvisory.com').toLowerCase();
+    const defaultPass = process.env.ADMIN_PASSWORD || 'admin123';
+    const hash = await bcrypt.hash(defaultPass, 10);
+    memoryStore.admins = [{
+      id: 'admin-1',
+      email: defaultEmail,
+      passwordHash: hash,
+      displayName: DEFAULT_SETTINGS.adminDisplayName,
+      createdAt: new Date().toISOString()
+    }];
+    dirty = true;
+  }
+  if (!memoryStore.settings) {
+    memoryStore.settings = { ...DEFAULT_SETTINGS };
+    dirty = true;
+  }
+  if (dirty) persistFileDatabase();
 }
 
 // -----------------------------------------------------------------------------
@@ -464,6 +529,109 @@ export async function removeSubscriber(id) {
   const deleted = memoryStore.subscribers.length < initialLen;
   if (deleted) persistFileDatabase();
   return deleted;
+}
+
+// -----------------------------------------------------------------------------
+// Admin & Settings API
+// -----------------------------------------------------------------------------
+export async function getAdminByEmail(email) {
+  const normalized = email.trim().toLowerCase();
+  if (isPostgres && pool) {
+    const res = await pool.query('SELECT * FROM admins WHERE LOWER(email) = $1 LIMIT 1', [normalized]);
+    if (res.rows.length === 0) return null;
+    const row = res.rows[0];
+    return {
+      id: row.id,
+      email: row.email,
+      passwordHash: row.password_hash,
+      displayName: row.display_name || 'Administrator'
+    };
+  }
+  return (memoryStore.admins || []).find(a => a.email.toLowerCase() === normalized) || null;
+}
+
+export async function getPrimaryAdmin() {
+  if (isPostgres && pool) {
+    const res = await pool.query('SELECT * FROM admins ORDER BY created_at ASC LIMIT 1');
+    if (res.rows.length === 0) return null;
+    const row = res.rows[0];
+    return {
+      id: row.id,
+      email: row.email,
+      passwordHash: row.password_hash,
+      displayName: row.display_name || 'Administrator'
+    };
+  }
+  return (memoryStore.admins || [])[0] || null;
+}
+
+export async function updateAdminPassword(email, newPasswordHash) {
+  const normalized = email.trim().toLowerCase();
+  if (isPostgres && pool) {
+    const res = await pool.query(
+      'UPDATE admins SET password_hash = $1 WHERE LOWER(email) = $2 RETURNING id, email',
+      [newPasswordHash, normalized]
+    );
+    return res.rowCount > 0;
+  }
+  const admin = (memoryStore.admins || []).find(a => a.email.toLowerCase() === normalized);
+  if (!admin) return false;
+  admin.passwordHash = newPasswordHash;
+  persistFileDatabase();
+  return true;
+}
+
+export async function updateAdminProfile(currentEmail, { newEmail, displayName }) {
+  const normalizedCurrent = currentEmail.trim().toLowerCase();
+  const normalizedNew = newEmail ? newEmail.trim().toLowerCase() : normalizedCurrent;
+
+  if (isPostgres && pool) {
+    const res = await pool.query(
+      'UPDATE admins SET email = $1, display_name = COALESCE($2, display_name) WHERE LOWER(email) = $3 RETURNING id, email, display_name',
+      [normalizedNew, displayName || null, normalizedCurrent]
+    );
+    return res.rows[0] || null;
+  }
+
+  const admin = (memoryStore.admins || []).find(a => a.email.toLowerCase() === normalizedCurrent);
+  if (!admin) return null;
+  admin.email = normalizedNew;
+  if (displayName) admin.displayName = displayName;
+  persistFileDatabase();
+  return admin;
+}
+
+export async function getAdminSettings() {
+  if (isPostgres && pool) {
+    try {
+      const res = await pool.query('SELECT data FROM admin_settings WHERE id = $1 LIMIT 1', ['default']);
+      if (res.rows.length > 0 && res.rows[0].data) {
+        return { ...DEFAULT_SETTINGS, ...res.rows[0].data };
+      }
+    } catch (err) {
+      console.warn('Error reading admin_settings:', err.message);
+    }
+    return { ...DEFAULT_SETTINGS };
+  }
+  return { ...DEFAULT_SETTINGS, ...(memoryStore.settings || {}) };
+}
+
+export async function updateAdminSettings(updates = {}) {
+  const current = await getAdminSettings();
+  const merged = { ...current, ...updates };
+
+  if (isPostgres && pool) {
+    await pool.query(
+      `INSERT INTO admin_settings (id, data, updated_at) VALUES ($1, $2, NOW())
+       ON CONFLICT (id) DO UPDATE SET data = $2, updated_at = NOW()`,
+      ['default', JSON.stringify(merged)]
+    );
+    return merged;
+  }
+
+  memoryStore.settings = merged;
+  persistFileDatabase();
+  return merged;
 }
 
 // -----------------------------------------------------------------------------
