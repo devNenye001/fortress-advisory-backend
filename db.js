@@ -164,7 +164,7 @@ export async function initDb() {
         );
       }
 
-      // Seed initial data if tables are empty
+      // Seed initial blogs if blogs table is empty
       const blogCount = await pool.query('SELECT COUNT(*) FROM blogs');
       if (parseInt(blogCount.rows[0].count) === 0 && fs.existsSync(INITIAL_DATA_FILE)) {
         const seed = JSON.parse(fs.readFileSync(INITIAL_DATA_FILE, 'utf-8'));
@@ -175,22 +175,12 @@ export async function initDb() {
             ON CONFLICT (id) DO NOTHING
           `, [b.id, b.slug, b.title, b.category, b.date, b.readTime || '5 min read', b.excerpt, b.content || '', b.status || 'Published', b.image || '/service5.jpg', b.views || 0]);
         }
-        for (const m of seed.messages || []) {
-          await pool.query(`
-            INSERT INTO contact_messages (id, full_name, organisation, email, message, date, status)
-            VALUES ($1, $2, $3, $4, $5, $6, $7)
-            ON CONFLICT (id) DO NOTHING
-          `, [m.id, m.fullName, m.organisation || '', m.email, m.message, m.date, m.status || 'New']);
-        }
-        for (const s of seed.subscribers || []) {
-          await pool.query(`
-            INSERT INTO newsletter_subscribers (id, email, date, status)
-            VALUES ($1, $2, $3, $4)
-            ON CONFLICT (id) DO NOTHING
-          `, [s.id, s.email, s.date, s.status || 'Active']);
-        }
-        console.log('PostgreSQL seeded with initial data.');
+        console.log('PostgreSQL seeded with initial blogs.');
       }
+
+      // Remove legacy dummy messages/subscribers if they were seeded earlier
+      await pool.query(`DELETE FROM contact_messages WHERE id IN ('msg-1', 'msg-2', 'msg-3')`);
+      await pool.query(`DELETE FROM newsletter_subscribers WHERE id IN ('sub-1', 'sub-2', 'sub-3', 'sub-4')`);
 
       console.log('PostgreSQL database initialized successfully.');
       return;

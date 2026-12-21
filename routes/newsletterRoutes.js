@@ -4,7 +4,8 @@ import {
   unsubscribe,
   getAllSubscribers,
   deleteSubscriber,
-  broadcastNewsletter
+  broadcastNewsletter,
+  sendTestNewsletter
 } from '../controllers/newsletterController.js';
 import { requireAdminAuth } from '../middleware/auth.js';
 
@@ -17,6 +18,7 @@ router.post('/unsubscribe', unsubscribe);
 // Admin routes
 router.get('/subscribers', requireAdminAuth, getAllSubscribers);
 router.delete('/subscribers/:id', requireAdminAuth, deleteSubscriber);
+router.post('/test', requireAdminAuth, sendTestNewsletter);
 router.post('/broadcast', requireAdminAuth, broadcastNewsletter);
 
 export default router;

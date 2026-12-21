@@ -177,19 +177,27 @@ export async function replyToClient(req, res) {
       </html>
     `;
 
-    await sendEmail({
+    const sendResult = await sendEmail({
       to: clientEmail,
       subject: emailSubject,
       html,
       text: replyBody
     });
 
+    if (!sendResult?.success) {
+      return res.status(502).json({
+        success: false,
+        message: `Email delivery failed: ${sendResult?.error || 'Mailer error'}`
+      });
+    }
+
     // Mark as replied
     await dbUpdateStatus(id, 'Replied');
 
     return res.status(200).json({
       success: true,
-      message: 'Reply sent successfully to ' + clientEmail
+      message: `Reply sent to ${clientEmail} via ${sendResult.provider || 'mailer'}.`,
+      provider: sendResult.provider
     });
   } catch (err) {
     console.error('replyToClient error:', err);

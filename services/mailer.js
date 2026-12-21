@@ -3,7 +3,6 @@ import dotenv from 'dotenv';
 
 dotenv.config();
 
-const EMAIL_PROVIDER = (process.env.EMAIL_PROVIDER || (process.env.RESEND_API_KEY ? 'resend' : 'smtp')).toLowerCase();
 const RESEND_API_KEY = process.env.RESEND_API_KEY;
 const RESEND_API_URL = process.env.RESEND_API_URL || 'https://api.resend.com/emails';
 
@@ -12,11 +11,15 @@ const SMTP_PORT = parseInt(process.env.SMTP_PORT || '587', 10);
 const SMTP_USER = process.env.SMTP_USER;
 const SMTP_PASS = process.env.SMTP_PASS;
 
-const EMAIL_FROM = process.env.EMAIL_FROM || '"Fortress Advisory" <info@fortressriskadvisory.com>';
+const EMAIL_FROM = process.env.EMAIL_FROM || 'Fortress Advisory <info@fortressriskadvisory.com>';
 const ADMIN_NOTIFICATION_EMAIL = process.env.CONTACT_NOTIFICATION_EMAIL || process.env.ADMIN_EMAIL || 'info@fortressriskadvisory.com';
 
 const hasSmtpConfig = Boolean(SMTP_HOST && SMTP_USER && SMTP_PASS);
 const hasResendConfig = Boolean(RESEND_API_KEY);
+const explicitProvider = (process.env.EMAIL_PROVIDER || '').toLowerCase();
+const EMAIL_PROVIDER = (explicitProvider === 'smtp' && !hasSmtpConfig && hasResendConfig)
+  ? 'resend'
+  : (explicitProvider || (hasResendConfig ? 'resend' : 'smtp')).toLowerCase();
 
 let smtpTransporter = null;
 if (EMAIL_PROVIDER === 'smtp' && hasSmtpConfig) {

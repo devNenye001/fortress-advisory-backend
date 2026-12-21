@@ -53,39 +53,6 @@
       "views": 0
     }
   ],
-  "messages": [
-    {
-      "id": "msg-1",
-      "fullName": "Evelyn Banda",
-      "organisation": "ABC Mining Resources",
-      "email": "e.banda@abcmining.zm",
-      "message": "We are interested in an independent review of our whistleblower policy and executive conflict of interest guidelines ahead of our upcoming board audit.",
-      "date": "November 22, 2026",
-      "status": "New"
-    },
-    {
-      "id": "msg-2",
-      "fullName": "Mwila Chanda",
-      "organisation": "Horizon Financial Services",
-      "email": "mwila@horizonfin.co",
-      "message": "Looking to organise a 2-day fraud awareness and ethical leadership workshop for our senior management team in Lusaka.",
-      "date": "November 20, 2026",
-      "status": "Replied"
-    },
-    {
-      "id": "msg-3",
-      "fullName": "David Tembo",
-      "organisation": "Zenith Logistics Ltd",
-      "email": "dtembo@zenith.com",
-      "message": "We require fractional advisory assistance regarding our regulatory compliance framework and internal audit oversight.",
-      "date": "November 18, 2026",
-      "status": "Reviewed"
-    }
-  ],
-  "subscribers": [
-    { "id": "sub-1", "email": "sarah.k@africagovernance.org", "date": "November 18, 2026", "status": "Active" },
-    { "id": "sub-2", "email": "j.lungu@capitalbank.zm", "date": "November 20, 2026", "status": "Active" },
-    { "id": "sub-3", "email": "leadership@panpacific.com", "date": "November 21, 2026", "status": "Active" },
-    { "id": "sub-4", "email": "compliance@firstmeridian.org", "date": "November 23, 2026", "status": "Active" }
-  ]
+  "messages": [],
+  "subscribers": []
 }
