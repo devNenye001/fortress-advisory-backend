@@ -12,8 +12,8 @@ const SMTP_PORT = parseInt(process.env.SMTP_PORT || '587', 10);
 const SMTP_USER = process.env.SMTP_USER;
 const SMTP_PASS = process.env.SMTP_PASS;
 
-const EMAIL_FROM = process.env.EMAIL_FROM || '"Fortress Advisory" <info@fortressadvisory.com>';
-const ADMIN_NOTIFICATION_EMAIL = process.env.CONTACT_NOTIFICATION_EMAIL || process.env.ADMIN_EMAIL || 'info@fortressadvisory.com';
+const EMAIL_FROM = process.env.EMAIL_FROM || '"Fortress Advisory" <info@fortressriskadvisory.com>';
+const ADMIN_NOTIFICATION_EMAIL = process.env.CONTACT_NOTIFICATION_EMAIL || process.env.ADMIN_EMAIL || 'info@fortressriskadvisory.com';
 
 const hasSmtpConfig = Boolean(SMTP_HOST && SMTP_USER && SMTP_PASS);
 const hasResendConfig = Boolean(RESEND_API_KEY);
@@ -248,7 +248,7 @@ export async function sendNewsletterWelcomeEmail(subscriberEmail) {
           <p style="margin-bottom: 0;">Sincerely,<br><strong style="color: #032543;">Fortress Advisory</strong></p>
         </div>
         <div class="footer">
-          You are receiving this email because you subscribed on fortressadvisory.com.<br>
+          You are receiving this email because you subscribed on fortressriskadvisory.com.<br>
           &copy; ${new Date().getFullYear()} Fortress Advisory. All rights reserved.
         </div>
       </div>
@@ -267,7 +267,7 @@ export async function sendNewsletterWelcomeEmail(subscriberEmail) {
 // 4. Admin Sign-In Email (Security Alert / Portal Access Notice)
 export async function sendAdminSignInEmail({ email, adminName = 'Administrator', ip = 'Unknown', userAgent = 'Web Browser', loginUrl = '' }) {
   const timestamp = new Date().toUTCString();
-  const portalUrl = loginUrl || process.env.FRONTEND_ADMIN_URL || 'https://fortressadvisory.com/admin';
+  const portalUrl = loginUrl || process.env.FRONTEND_ADMIN_URL || 'https://fortressriskadvisory.com/admin';
 
   const html = `
     <!DOCTYPE html>

@@ -32,9 +32,9 @@ let memoryStore = {
 
 const DEFAULT_SETTINGS = {
   adminDisplayName: 'Monde Sikopo Magolo',
-  adminEmail: (process.env.ADMIN_EMAIL || 'admin@fortressadvisory.com').toLowerCase(),
+  adminEmail: (process.env.ADMIN_EMAIL || 'admin@fortressriskadvisory.com').toLowerCase(),
   notifyOnSignIn: true,
-  contactNotificationEmail: process.env.CONTACT_NOTIFICATION_EMAIL || 'info@fortressadvisory.com',
+  contactNotificationEmail: process.env.CONTACT_NOTIFICATION_EMAIL || 'info@fortressriskadvisory.com',
   notifyOnContact: true,
   autoAcknowledgeClient: true,
   sendNewsletterWelcome: true,
@@ -145,7 +145,7 @@ export async function initDb() {
       // Ensure default admin exists in PostgreSQL
       const adminCount = await pool.query('SELECT COUNT(*) FROM admins');
       if (parseInt(adminCount.rows[0].count) === 0) {
-        const defaultEmail = (process.env.ADMIN_EMAIL || 'admin@fortressadvisory.com').toLowerCase();
+        const defaultEmail = (process.env.ADMIN_EMAIL || 'admin@fortressriskadvisory.com').toLowerCase();
         const defaultPass = process.env.ADMIN_PASSWORD || 'admin123';
         const hash = await bcrypt.hash(defaultPass, 10);
         await pool.query(
@@ -208,7 +208,7 @@ export async function initDb() {
 async function ensureLocalAdminAndSettings() {
   let dirty = false;
   if (!Array.isArray(memoryStore.admins) || memoryStore.admins.length === 0) {
-    const defaultEmail = (process.env.ADMIN_EMAIL || 'admin@fortressadvisory.com').toLowerCase();
+    const defaultEmail = (process.env.ADMIN_EMAIL || 'admin@fortressriskadvisory.com').toLowerCase();
     const defaultPass = process.env.ADMIN_PASSWORD || 'admin123';
     const hash = await bcrypt.hash(defaultPass, 10);
     memoryStore.admins = [{

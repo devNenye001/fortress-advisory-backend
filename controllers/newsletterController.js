@@ -155,7 +155,7 @@ export async function broadcastNewsletter(req, res) {
             <p>${(lead || '').replace(/\n/g, '<br>')}</p>
             ${ctaText ? `
             <div class="btn-wrap">
-              <a href="${ctaLink || 'https://fortressadvisory.com'}" class="btn">${ctaText} &rarr;</a>
+              <a href="${ctaLink || 'https://fortressriskadvisory.com'}" class="btn">${ctaText} &rarr;</a>
             </div>` : ''}
           </div>
           <div class="footer">
