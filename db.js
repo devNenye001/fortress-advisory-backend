@@ -32,7 +32,7 @@ let memoryStore = {
 
 const DEFAULT_SETTINGS = {
   adminDisplayName: 'Monde Sikopo Magolo',
-  adminEmail: (process.env.ADMIN_EMAIL || 'admin@fortressriskadvisory.com').toLowerCase(),
+  adminEmail: (process.env.ADMIN_EMAIL || 'mondemag@yahoo.com').toLowerCase(),
   notifyOnSignIn: true,
   contactNotificationEmail: process.env.CONTACT_NOTIFICATION_EMAIL || 'info@fortressriskadvisory.com',
   notifyOnContact: true,
@@ -142,10 +142,10 @@ export async function initDb() {
         );
       `);
 
-      // Ensure default admin exists in PostgreSQL
+      // Ensure default admin exists in PostgreSQL and sync legacy placeholder admin email
+      const defaultEmail = (process.env.ADMIN_EMAIL || 'mondemag@yahoo.com').toLowerCase();
       const adminCount = await pool.query('SELECT COUNT(*) FROM admins');
       if (parseInt(adminCount.rows[0].count) === 0) {
-        const defaultEmail = (process.env.ADMIN_EMAIL || 'admin@fortressriskadvisory.com').toLowerCase();
         const defaultPass = process.env.ADMIN_PASSWORD || 'admin123';
         const hash = await bcrypt.hash(defaultPass, 10);
         await pool.query(
@@ -153,6 +153,11 @@ export async function initDb() {
           ['admin-1', defaultEmail, hash, DEFAULT_SETTINGS.adminDisplayName]
         );
         console.log('Seeded default admin user in PostgreSQL:', defaultEmail);
+      } else {
+        await pool.query(
+          `UPDATE admins SET email = $1 WHERE id = 'admin-1' AND LOWER(email) IN ('admin@fortressadvisory.com', 'admin@fortressriskadvisory.com')`,
+          [defaultEmail]
+        );
       }
 
       // Ensure default settings exist in PostgreSQL
@@ -161,6 +166,12 @@ export async function initDb() {
         await pool.query(
           `INSERT INTO admin_settings (id, data) VALUES ($1, $2) ON CONFLICT (id) DO NOTHING`,
           ['default', JSON.stringify(DEFAULT_SETTINGS)]
+        );
+      } else {
+        await pool.query(
+          `UPDATE admin_settings SET data = jsonb_set(data, '{adminEmail}', to_jsonb($1::text))
+           WHERE id = 'default' AND LOWER(data->>'adminEmail') IN ('admin@fortressadvisory.com', 'admin@fortressriskadvisory.com')`,
+          [defaultEmail]
         );
       }
 
@@ -198,7 +209,7 @@ export async function initDb() {
 async function ensureLocalAdminAndSettings() {
   let dirty = false;
   if (!Array.isArray(memoryStore.admins) || memoryStore.admins.length === 0) {
-    const defaultEmail = (process.env.ADMIN_EMAIL || 'admin@fortressriskadvisory.com').toLowerCase();
+    const defaultEmail = (process.env.ADMIN_EMAIL || 'mondemag@yahoo.com').toLowerCase();
     const defaultPass = process.env.ADMIN_PASSWORD || 'admin123';
     const hash = await bcrypt.hash(defaultPass, 10);
     memoryStore.admins = [{

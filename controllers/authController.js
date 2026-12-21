@@ -19,7 +19,7 @@ dotenv.config();
 const JWT_SECRET = process.env.JWT_SECRET || 'fortress-advisory-jwt-super-secret-key-2026-production-token';
 const JWT_EXPIRES_IN = process.env.JWT_EXPIRES_IN || '7d';
 
-const DEFAULT_ADMIN_EMAIL = (process.env.ADMIN_EMAIL || 'admin@fortressriskadvisory.com').toLowerCase();
+const DEFAULT_ADMIN_EMAIL = (process.env.ADMIN_EMAIL || 'mondemag@yahoo.com').toLowerCase();
 const DEFAULT_ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || 'admin123';
 
 export async function login(req, res) {
